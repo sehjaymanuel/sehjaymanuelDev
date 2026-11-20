@@ -34,4 +34,6 @@ adminRouter.get("/categories", isAuth, isAdmin, async (req, res) => {
   res.send(categories);
 });
 
+
+
 export default adminRouter;

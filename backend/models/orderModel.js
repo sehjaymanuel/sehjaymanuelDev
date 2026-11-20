@@ -11,9 +11,10 @@ const orderSchema = new mongoose.Schema(
         size: { type: String, required: true },
         color: { type: String, required: true },
         product: {
-          type: mongoose.Schema.Types.ObjectId,
+          type: mongoose.Schema.Types.ObjectId,//connection to the products
           ref: 'Product',
           required: true,
+          index: true, // ⚡ 1. Added Index: Instantly fetches a specific user's purchase history
         },
       },
     ],
@@ -53,6 +54,15 @@ const orderSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+// ⚡ 2. Added Index: Speeds up sorting orders by "Newest First" for users and admins
+orderSchema.index({ createdAt: -1 });
 
 const Order = mongoose.model('Order', orderSchema);
 export default Order;
+
+
+
+//The 2 Strategic Indexes to Add
+//user (High Priority): When a customer clicks on "My Orders", your controller runs something like Order.find({ user: req.user._id }). An index here stops MongoDB from scanning every single receipt in your database just to find one person's orders.
+
+//createdAt (Medium/High Priority): E-commerce dashboards always show the most recent orders first. Adding a descending index on your timestamp ensures your dashboard doesn't lag as your store gains sales.

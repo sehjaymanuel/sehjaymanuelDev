@@ -1,4 +1,5 @@
 import { getProduct } from "../api.js";
+import { apiUrl } from "../config.js";
 import { getCartItems, setCartItems } from "../localStorage.js";
 import { notifyCartUpdated, parseRequestUrl, rerender } from "../util.js";
 
@@ -73,6 +74,13 @@ const Cartscreen = {
       if (!product || product.error) {
     return `<div>Product not found.</div>`;
   }
+ 
+  // DETERMINE THE IMAGE PATH
+  const rawImage = request.image || (Array.isArray(product.img) ? product.img[0] : product.img);
+  const fullImagePath = rawImage.startsWith('http') ? rawImage : `${apiUrl}${rawImage}`;
+
+
+
       addToCart({
         product: product._id,
         name: product.name,
@@ -80,8 +88,8 @@ const Cartscreen = {
         countInStock: product.countInStock,
         qty: request.qty ? Number(request.qty) : 1,
         size: request.size,
-        color: request.color,
-        image: request.image || product.image
+        color: request.color || "Default",
+        image: fullImagePath // Store the FULL path in the cart
 
       });
     }
@@ -101,7 +109,7 @@ const Cartscreen = {
                       <div class="cart-name">
                         <div>
                           <a href="#/sproduct/${item.product}">
-                             ${item.name} (${item.size})${item.color ? `- ${item.color}` : ''}
+                             ${item.name} (${item.size})${item.color && item.color !== 'Default' ? `- ${item.color}` : ''}
                           </a>
                         </div>
                         <div>

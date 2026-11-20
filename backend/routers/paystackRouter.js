@@ -3,6 +3,7 @@ import express from "express";
 import config from "../config.js";
 import Order from "../models/orderModel.js";
 import { sendInvoiceEmail } from "../utils.js";
+import Product from "../models/ProductModel.js";
 
 const Paystackrouter = express.Router();
 
@@ -87,6 +88,9 @@ Paystackrouter.post("/verify", async (req, res) => {
 
 
 
+
+
+
 Paystackrouter.post("/verifypay", async (req, res) => {
   const { reference, orderId } = req.body;
 
@@ -104,31 +108,54 @@ Paystackrouter.post("/verifypay", async (req, res) => {
 
     if (paymentData.status === "success") {
       const order = await Order.findById(orderId).populate("user");
+      
       if (!order) {
         return res.status(404).json({ error: "Order not found" });
       }
 
-      order.isPaid = true;
-      order.paidAt = Date.now();
-      order.paymentResult = paymentData;
-      await order.save();
+      // ✅ CHECK IF ALREADY PROCESSED
+      if (!order.isPaid) {
+        order.isPaid = true;
+        order.paidAt = Date.now();
+        order.paymentResult = paymentData;
+        
+        // 1. Save the Order status
+        await order.save();
 
-      // ✅ Try sending invoice
-      try {
-        const customerEmail = order.shipping?.email || order.user?.email;
-        if (customerEmail) {
-          await sendInvoiceEmail(order, customerEmail);
+        // 2. Reduce product stock(ONLY ON SUCCESSFUL PAYMENT)
+        for (const item of order.orderItems) {
+          const product = await Product.findById(item.product);
+          if (product) {
+            product.countInStock -= item.qty;
+            if (product.countInStock < 0) product.countInStock = 0;
+            await product.save();
+          }
         }
-      } catch (err) {
-        console.error("❌ Invoice email failed:", err.message);
-      }
 
-      return res.json({
-        status: "success",
-        message: "Order updated & invoice attempt made",
-        orderId: order._id,
-        paidAt: order.paidAt,
-      });
+        // 3. Try sending invoice
+        try {
+          const customerEmail = order.shipping?.email || order.user?.email;
+          if (customerEmail) {
+            await sendInvoiceEmail(order, customerEmail);
+          }
+        } catch (err) {
+          console.error("❌ Invoice email failed:", err.message);
+        }
+
+        return res.json({
+          status: "success",
+          message: "Payment verified, stock updated, and invoice sent.",
+          orderId: order._id,
+          paidAt: order.paidAt,
+        });
+      } else {
+        // If order was already marked as paid (prevents double stock reduction)
+        return res.json({ 
+          status: "success", 
+          message: "Order was already processed.", 
+          orderId: order._id 
+        });
+      }
     } else {
       return res.json({ status: "failed", paymentData });
     }
@@ -137,9 +164,5 @@ Paystackrouter.post("/verifypay", async (req, res) => {
     res.status(500).json({ error: "Payment verification failed" });
   }
 });
-
-
-
-
 
 export default Paystackrouter;

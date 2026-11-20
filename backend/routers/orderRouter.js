@@ -3,7 +3,7 @@ import express from 'express';
 import expressAsyncHandler from 'express-async-handler';
 import { isAdmin, isAuth } from '../utils.js';
 import Order from '../models/orderModel.js';
-import Product from '../models/ProductModel.js';
+import Product from '../models/ProductModel.js';//this was not used
 
 
 const orderRouter = express.Router();
@@ -125,22 +125,23 @@ orderRouter.post(
     });
 
     const createdOrder = await order.save();
+    //this code should be removed bcos i have placed it at Paystackrouter.post("/verifypay", 
      // 🔹 Reduce product stock
-    for (const item of orderItems) {
+    /*for (const item of orderItems) {
       const product = await Product.findById(item.product);
       if (product) {
         product.countInStock -= item.qty;
         if (product.countInStock < 0) product.countInStock = 0;
         await product.save();
       }
-    }
+    }*/
     res.status(201).send({ message: 'New Order Created', order: createdOrder });
   })
 );
 
 
 
-
+//didnt use this code in my project
 orderRouter.put(
   '/:_id/pay',
   isAuth,

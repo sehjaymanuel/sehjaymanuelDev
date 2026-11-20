@@ -22,14 +22,16 @@ import { Blogscreen } from "./screen/blogscreen";
 import { Homescreen } from "./screen/Bomescreen";
 import Cartscreen from "./screen/Cartscreen";
 import CategoryScreen from "./screen/CategoryScreen";
+import { ChatScreen } from "./screen/chatscreen";
 import AdminDashboardScreen from "./screen/Dashboardscreen";
 import ResetPasswordScreen from "./screen/EmailResetpasswordscreen";
 import { Error404screen } from "./screen/Error404sreen";
 import { Firstscreen } from "./screen/firstscreen";
 import ForgotPasswordScreen from "./screen/Forgotpasswordscreen";
+import { NewArrivalsScreen } from "./screen/NewInscreen";
 import OrderScreen from "./screen/OrderScreen";
 import PaymentScreen from "./screen/Paymentscreen";
-import PlaceOrderScreen from "./screen/PlaceorderScreen";
+import placedorderedscreen from "./screen/placedorderedscreen";
 import profileScreen from "./screen/profilescreen";
 import RegisterScreen from "./screen/RegisterScreen";
 import SearchScreen from "./screen/searchscreen";
@@ -93,7 +95,7 @@ const routes ={
   '/profile' : profileScreen,
   '/shipping' : ShippingScreen,
   '/payment' : PaymentScreen,
-  '/placeorder' : PlaceOrderScreen,
+  '/placeorder' : placedorderedscreen,
   '/category/:_id': CategoryScreen,
   '/blog': Blogscreen,
   '/edit': EditScreen,
@@ -111,7 +113,10 @@ const routes ={
   '/sendnewsletter' : AdminNewsletterScreen,
   '/subscribers'  :  AdminSubscribersScreen,
   '/forgotpassword' : ForgotPasswordScreen,
-  '/reset-password/:token' : ResetPasswordScreen // you can still use  '/reset-password/:_id' 
+  '/reset-password/:token' : ResetPasswordScreen, // you can still use  '/reset-password/:_id' 
+  '/chat' : ChatScreen,
+  '/newin' : NewArrivalsScreen,
+
 };
 
 const getMatchedRoute = (request) => {
@@ -168,7 +173,8 @@ const router = async () => {
   // Render header
   document.getElementById('header').innerHTML = await Header.render();
   await Header.after_render();
-   
+  
+  
 
   //screen validation
   if (!screen) {
@@ -181,7 +187,7 @@ const router = async () => {
   }
 
 
-  // Show/hide sidebar
+/*  // Show/hide sidebar
   if (request.resource === "shop") {
     document.getElementById("sidebar").style.display = 'block';
     document.getElementById("sidebar").innerHTML = await CategorySidebar.render();
@@ -190,20 +196,86 @@ const router = async () => {
     document.getElementById("sidebar").style.display = 'none';
     document.getElementById("sidebar").innerHTML = '';
   }
-
+*/
   // Render screen
   document.getElementById('main-container').innerHTML = await screen.render();
   if (screen.after_render) await screen.after_render();
 
 
-  window.addEventListener("load", () => {
+ 
+  updateActiveNav();
+  window.scrollTo(0, 0);
+  hideloading();
+};
+window.addEventListener('hashchange', router);
+window.addEventListener('load', async () => {
+  await 
   trackVisitor();
-   });
+  router();
+});
+
+/*const initHeader = async () => {
+  document.getElementById('header').innerHTML =
+    await Header.render();
+
+  await Header.after_render();
+};
+
+
+
+const router = async () => {
+ 
+
+  const request = parseRequestUrl();
+  let screen = getMatchedRoute(request);
+ showloading();
+
+ //screen validation
+  if (!screen) {
+    screen = Error404screen;
+  } else if (typeof screen === 'function') {
+    screen = {
+      render: screen,
+      after_render: async () => {}
+    };
+  }
+
+  // render main screen FIRST
+  document.getElementById('main-container').innerHTML =
+    await screen.render();
+
+  if (screen.after_render) await screen.after_render();
+
+  // load sidebar async (non blocking)
+  if (request.resource === "shop") {
+    document.getElementById("sidebar").style.display = 'block';
+    CategorySidebar.render().then(html => {
+      document.getElementById("sidebar").innerHTML = html;
+      CategorySidebar.after_render();
+    });
+  } else {
+    document.getElementById("sidebar").style.display = 'none';
+  }
+
   updateActiveNav();
   window.scrollTo(0, 0);
   hideloading();
 };
 
+/*window.addEventListener("load", () => {
+  trackVisitor();
+   });
+*/
+
 // Event listeners
-window.addEventListener('hashchange', router);
+/*window.addEventListener('hashchange', router);
 window.addEventListener('load', router);
+*/
+/*window.addEventListener('hashchange', router);
+window.addEventListener('load', async () => {
+  await initHeader();
+  trackVisitor();
+  router();
+});
+
+*/

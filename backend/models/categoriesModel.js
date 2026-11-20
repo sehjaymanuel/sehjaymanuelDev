@@ -5,7 +5,7 @@ const categorySchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
-      unique: true,
+      unique: true,// ⚡ Already automatically indexed by MongoDB!
       trim: true
     },
     description: {
@@ -21,6 +21,9 @@ const categorySchema = new mongoose.Schema(
     timestamps: true
   }
 );
+
+// ⚡ Add this index to make sorting categories by "Newest First" ultra-fast
+categorySchema.index({ createdAt: -1 });
 
 const Category = mongoose.model('Category', categorySchema);
 

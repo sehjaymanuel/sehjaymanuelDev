@@ -1,13 +1,13 @@
 
 
-import { getOrder, getPaystackKey, onPaymentSuccess } from "../api";
+import { getOrder, getPaystackKey, onPaymentSuccess,  } from "../api";
 import { hideloading, parseRequestUrl, showloading, showMessage } from "../util";
 
 // Add Paystack SDK script dynamically and trigger payment
 let cachedKey = null;
 let paystackLoaded = false;
 
-const addPaystackSdk = async (totalPrice, email, orderId) => {
+ export const addPaystackSdk = async (totalPrice, email, orderId) => {
   try {
     // ✅ Cache Paystack public key after first fetch
     if (!cachedKey) {
@@ -43,41 +43,75 @@ const addPaystackSdk = async (totalPrice, email, orderId) => {
 };
 
 // Handle actual payment
+
+// Handle actual payment using Paystack InlineJS V2
 const handlePayment = (publicKey, totalPrice, email, orderId) => {
-  const handler = PaystackPop.setup({
-    key: publicKey,
-    email: email,
-    amount: totalPrice * 100, // Paystack expects amount in kobo (₦1000 = 100000)
-    currency: "NGN",
-    onSuccess: async function (response) {
   try {
-    const ok = await onPaymentSuccess(response.reference, orderId);
-    hideloading();
-    if (ok) {
-      // Verified successfully
-      window.location.hash = "/thankyou";
-    } else {
-      // Verification failed but payment went through
-      showMessage("Payment processed, but verification failed. Please contact support.");
-      window.location.hash = "/thankyou";
-    }
+    const paystack = new PaystackPop();
+
+    paystack.newTransaction({
+      key: publicKey,
+      email: email,
+      amount: Math.round(totalPrice * 100),
+      currency: "NGN",
+
+      // Payment successful
+      onSuccess: async (response) => {
+        try {
+          const ok = await onPaymentSuccess(
+            response.reference,
+            orderId
+          );
+
+          hideloading();
+
+          if (ok) {
+            window.location.hash = "/thankyou";
+          } else {
+            showMessage(
+              "Payment processed, but verification failed. Please contact support."
+            );
+          }
+
+        } catch (err) {
+          console.error("Error in payment verification:", err);
+          hideloading();
+
+          showMessage(
+            "Payment recorded but failed to update order. Contact support."
+          );
+        }
+      },
+
+      // Customer cancels payment
+      onCancel: () => {
+        hideloading();
+        showMessage("Payment window closed. Transaction not completed.");
+      },
+
+      // Payment popup loaded
+      onLoad: (response) => {
+        console.log("Paystack popup loaded:", response);
+      },
+
+      // Payment initialization error
+      onError: (error) => {
+        console.error("Paystack error:", error);
+        hideloading();
+        showMessage("Unable to initialize payment. Please try again.");
+      }
+    });
+
   } catch (err) {
-    console.error("Error in onSuccess:", err);
-    showMessage("Payment recorded but failed to update order. Contact support.");
-    // Still redirect to Thank You page so user doesn’t get stuck
-    
-  }
-},
-  onClose: function () {
+    console.error("Paystack initialization error:", err);
     hideloading();
-    showMessage("Payment window closed. Transaction not completed.");
-  },
-});
-  handler.openIframe();
+    showMessage("Unable to open Paystack. Please try again.");
+  }
 };
 
+
 const OrderScreen = {
-  after_render: async () => {
+  /*after_render: async () => {
     const request = parseRequestUrl();
     const orderId = request._id; // make sure your router sets this properly
     const order = await getOrder(orderId);
@@ -87,9 +121,33 @@ const OrderScreen = {
         addPaystackSdk(order.totalPrice, order.shipping.email || order.user.email, order._id);
       });
     }
-  },
+  },*/
 
-  render: async () => {
+   after_render: async (order = null) => {
+
+  // Fetch order only if it was not passed
+  if (!order) {
+    const request = parseRequestUrl();
+    order = await getOrder(request._id);
+  }
+
+  const btn = document.getElementById("paystack-button");
+
+  if (btn && order && !order.isPaid) {
+    btn.addEventListener("click", () => {
+      addPaystackSdk(
+        order.totalPrice,
+        order.shipping.email || order.user.email,
+        order._id
+      );
+    });
+  }
+
+},
+
+
+
+  /*render: async () => {
     const request = parseRequestUrl();
     const orderId = request._id;
     if (!orderId) {
@@ -99,8 +157,16 @@ const OrderScreen = {
     const order = await getOrder(orderId);
     if (order.error) {
       return `<div>Error: ${order.error}</div>`;
-    }
+    }*/
+   render: async (passedOrder = null) => {
+    let order = passedOrder;
 
+     if (!order) {
+    const request = parseRequestUrl();
+    order = await getOrder(request._id);
+     } 
+
+      
     const {
       _id,
       shipping,
@@ -120,7 +186,7 @@ const OrderScreen = {
 
     return `
       <div>
-        <h1>Order ${_id}</h1>
+        <h1>Order <span class="order-id-code">${_id}</span></h1>
         <div class="order">
           <div class="order-info">
             <div>

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { parseRequestUrl } from "../util";
 import { Rating } from "../components/Rating";
+import { apiUrl } from "../config";
 
 
 const CategoryScreen = {
@@ -8,7 +9,7 @@ const CategoryScreen = {
     try {
       const { _id: categoryId } = parseRequestUrl(); 
 
-      const response = await axios.get("http://localhost:3000/api/products", {
+      const response = await axios.get(`http://localhost:3000/api/products?category=${categoryId}`, {
         headers: { 'Content-Type': 'application/json' },
       });
 
@@ -27,6 +28,8 @@ const CategoryScreen = {
         categoryName = categoryId;
       }
 
+      //The "Pro" Way: Later, you should update your backend route (/api/products) to use Product.find({ category: req.query.category }). This way, the database only sends the products that belong to that specific category.
+          // i am filtering at the fontend because i didnt do it at product backend route
       const filteredProducts = shopItemsData.filter(
         item => item.category === categoryId 
       );
@@ -41,9 +44,13 @@ const CategoryScreen = {
          <div class="pro-container">
             ${filteredProducts.map(x => {
               const { _id, name, price, img, rating, numReviews } = x;
+              const rawImg = Array.isArray(img) ? img[0] : img;
+                  
+                  // 2. Build the full path
+                  const fullImgPath = rawImg.startsWith('http') ? rawImg : `${apiUrl}${rawImg}`;
               return `
                 <div class="pro">
-                  <img src="${img}" alt="${name}" onclick="location.hash='/sproduct/${_id}'" />
+                  <img src="${fullImgPath}" alt="${name}" onclick="location.hash='/sproduct/${_id}'" />
                   <div class="des">
                     <span>palum</span>
                     <h5>${name}</h5>
@@ -52,7 +59,7 @@ const CategoryScreen = {
                     </div>
                     <h4>$${price}</h4>
                   </div>
-                  <a href="#/cart/${_id}">
+                  <a href="#/sproduct/${_id}">
                     <i class="fa-solid fa-shopping-cart cart"></i>
                   </a>
                 </div>

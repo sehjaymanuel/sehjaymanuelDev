@@ -1,5 +1,6 @@
-import { Rating } from "../components/Rating";
-import { parseRequestUrl } from "../util";
+import { Rating } from "../components/Rating.js";
+import { apiUrl } from "../config.js";
+import { parseRequestUrl } from "../util.js";
 import axios from "axios"; 
 
 
@@ -33,9 +34,13 @@ const SearchScreen = {
         <div class="pro-container">
             ${filteredProducts.map(x => {
               const { _id, name, price, img, rating, numReviews } = x;
+              const rawImg = Array.isArray(img) ? img[0] : img;
+              const fullImgPath = rawImg.startsWith('http') ? rawImg : `${apiUrl}${rawImg}`;
               return `
                 <div class="pro">
-                  <img src="${img}" alt="${name}" onclick="document.location.hash='/sproduct/${_id}'"  />
+                <img src="${fullImgPath}" 
+                  alt="${name}" 
+                   onclick="location.hash='/sproduct/${_id}'">
                   <div class="des">
                     <span>palum</span>
                     <h5>${name}</h5>
@@ -44,7 +49,7 @@ const SearchScreen = {
                     </div>
                     <h4>$${price}</h4>
                   </div>
-                  <a href="#/cart/${_id}">
+                  <a href="#/sproduct/${_id}">
                     <i class="fa-solid fa-shopping-cart cart"></i>
                   </a>
                 </div>

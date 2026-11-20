@@ -38,9 +38,10 @@ h5, h6 {
           letter-spacing: normal; 
           font-size: 1em;
  }
- .section-p1{
-     padding: 40px 80px;
+ /*.section-p1{
+     padding: 40px 80px;   this helps in creating space around the hero and header top and side  edge borders
  }
+   */  
  .section-m1{
      margin:40px 0;
  }
@@ -93,20 +94,87 @@ h5, h6 {
      margin: 2rem;
 }
 
+
+/* ==========================================================================
+   EDGE-TO-EDGE SPLIT BANNER STYLE (Exact Reference Match)
+   ========================================================================== */
+
+#image-banners {
+    display: flex;
+    width: 100%;
+    margin-top: 30px;          /* 👈 Adds clean breathing room below your products */
+    margin-bottom: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;                /* Keeps the left and right edge-to-edge */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#image-banners .banner-box {
+    flex: 1;                   /* Forces each image box to share exactly 50% width */
+    height: 100vh;             /* Screen-filling high-fashion viewport height (use e.g., 80vh if you want it slightly shorter) */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); /* Elegant smooth hover scale */
+}
+
+/* Optional: Elegant zoom effect on hover */
+#image-banners .banner-box:hover {
+    transform: scale(1.02);
+    z-index: 5;
+}
+
+/* ==========================================================================
+   RESPONSIVENESS (Switches to stacked layout on mobile)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    #image-banners {
+        flex-direction: column; /* Stacks images vertically on smaller screens */
+    }
+    
+    #image-banners .banner-box {
+        width: 100%;
+        height: 50vh;          /* Splits screen vertically on mobile */
+    }
+}
+
   /* header start */
 
  #header{
+      position: sticky; /* Sits on top of the hero section without pushing it down.   position: absolute,  absolute lets content slide behind it */ 
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 30px;
-      background: #e3e6f3;
-      box-shadow: 0 5px 15px rgba(red, green, blue, alpha);
+      padding: 20px 30px;  /* ⚡ INCREASE TOP PADDING: Sets 20px space at top/bottom, 30px on sides, so that the nev bar will not be entering the top */
+      background: gray;  /*makes image at hero reach the nav top*/   /*backgroung: transparent, this makes the hero slide image to flow up to the header , covering it with the picture */ 
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); /* ✅ Valid dark shadow */
       z-index: 1000;
-      position: sticky;
+      left: 0;
       top: 0;
-      left:0;
+      
+     
  }
+ /*the line of code made the edges of my header hero slider stretch to all corners*/
+/*Also make sure you have the universal browser reset at the very top of your CSS file:  this helps so that the hero covers the full area of interest....box-sizing: border-box changes how your container widths and flex/grid dimensions are calculated!*/
+* {
+    margin: 0;
+    padding: 0;
+    /*box-sizing: border-box;     this gives unwanted spaces at and around my products(right side)*/
+   
+}
+
+/* 2. Transparent Header ONLY on LANDING page (Where #hero exists) */
+body:has(#hero) #header {
+    background: transparent !important; /* ⚡ Makes header completely see-through */
+    position: absolute;                /* Floats on top without blocking image */
+    box-shadow: none;        
+    right: 0;/* Pins header to the right edge */
+}
+
 
  #navbar{
       display: flex;
@@ -116,8 +184,14 @@ h5, h6 {
  }
  #navbar li{
       list-style:none;
-      padding: 0 20px;
+      padding: 0 15px; /* Balanced horizontal spacing */
       position:relative;
+      /* 1. FORCE FLEX ON INDIVIDUAL LIST ITEMS */
+    display: flex;
+    align-items: center;      /* Vertically aligns whatever is inside this li (text, forms, images) */
+    justify-content: center;
+    height: 100%;             /* Ensures everything shares the same height baseline */
+
  }
  #navbar li a{
       text-decoration: none;
@@ -125,6 +199,10 @@ h5, h6 {
       font-weight: 600;
       color: #1a1a1a;
       transition:0.3s ease;
+      /* 2. PREVENT DUAL-LINE BREAKS */
+    white-space: nowrap;      /* Stops "Categories >" and "About us" from breaking onto two lines */
+    display: flex;
+    align-items: center;      /* Centers icon vectors or trailing text arrows */
  }
 
  #navbar li form{
@@ -134,6 +212,8 @@ h5, h6 {
          display:flex;
          flex-direction: row;
          align-items: center;
+         margin: 0;                /* Resets browser margins */
+         background: #fff;
 
 }
 
@@ -143,7 +223,7 @@ h5, h6 {
        box-shadow: none;
        width: 100%;
        font-size: 17px;
-       font-weight: 100;
+       font-weight: 400;
 
 
 }
@@ -182,6 +262,10 @@ h5, h6 {
    padding: 5px;
    border-radius: 4px;
    position: relative;
+   display: flex;             /* Keeps the cart icon vector centered inside its white box */
+    align-items: center;
+    justify-content: center;
+
  }
 
   #navbar .cart .cartAmount{
@@ -196,24 +280,160 @@ h5, h6 {
   }
 
 
-#hero{
-    background-image:url("img/hero.jpg");
-    height:80vh;
-    width:90%;
-    background-size: cover;
-    background-position: top 25% right 30%;
-    padding:0 60px;
-    display:flex;
-    flex-direction:column;
-    align-items: flex-start;
-    justify-content:center;
-}
-#hero button{
+/* ==========================================================================
+   HOMEPAGE HERO SWIPER SLIDER
+   ========================================================================== */
 
-    border-radius: 10px;
-    background-color: #cce7d0;
-    border: solid;
-    cursor:pointer;
+#hero {
+    padding: 0;
+    width: 100%;
+    height: 150vh; /* Premium full-viewport landscape height */
+    position: relative;
+    overflow: hidden;
+}
+
+#heroSwiper {
+    width: 100%;
+    height: 100%;
+}
+
+/* Individual Slide Settings */
+.hero-slide {
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Frosted glass overlay at the bottom of each slide (optional, makes buttons pop) */
+.hero-slide::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 25%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
+    pointer-events: none; /* Allows users to click through the gradient overlay */
+}
+
+/* Button Content Container */
+.hero-content {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end; /* Places the button cleanly near the bottom center */
+    padding-bottom: 80px; /* Offset spacing from the bottom edge */
+}
+
+/* Premium Shoppable Button */
+.hero-content button {
+    background-color: #ffffff;
+    color: #088178;
+    border: 2px solid #088178;
+    padding: 16px 45px;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.hero-content button:hover {
+    background-color: #088178;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(8, 129, 120, 0.3);
+}
+
+.hero-content button:active {
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   ISOLATED CONTROLS (Customized navigation UI for your home screen)
+   ========================================================================== */
+
+/* Left/Right Navigation Arrows */
+#heroSwiper .hero-swiper-next,
+#heroSwiper .hero-swiper-prev {
+    color: #088178;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(4px); /* Modern glassmorphism blur */
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+#heroSwiper .hero-swiper-next::after,
+#heroSwiper .hero-swiper-prev::after {
+    font-size: 18px; /* Perfectly sized arrow vectors */
+    font-weight: bold;
+}
+
+#heroSwiper .hero-swiper-next:hover,
+#heroSwiper .hero-swiper-prev:hover {
+    background-color: #088178;
+    color: #ffffff;
+    transform: scale(1.1);
+}
+
+/* Pagination Dots */
+#heroSwiper .hero-swiper-pagination {
+    bottom: 30px !important; /* Forces positioning above the mobile folding line */
+}
+
+#heroSwiper .swiper-pagination-bullet {
+    background: #ffffff;
+    opacity: 0.6;
+    width: 10px;
+    height: 10px;
+    margin: 0 6px !important;
+    transition: all 0.3s ease;
+}
+
+#heroSwiper .swiper-pagination-bullet-active {
+    background: #088178;
+    opacity: 1;
+    width: 28px; /* Creates an elegant capsule shape for the active slide dot */
+    border-radius: 5px;
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVENESS (Media Queries)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    #hero {
+        height: 55vh; /* Shorter slider window looks much better on mobile displays */
+    }
+
+    .hero-content {
+        padding-bottom: 50px;
+    }
+
+    .hero-content button {
+        padding: 12px 30px;
+        font-size: 14px;
+    }
+
+    /* Hide arrow controls on touch screens to allow natural swipe gestures */
+    #heroSwiper .hero-swiper-next,
+    #heroSwiper .hero-swiper-prev {
+        display: none;
+    }
 }
 
 #product1{
@@ -430,19 +650,21 @@ footer .copyright{
       justify-content:flex-start;
       padding-top:0px;
       flex-wrap: wrap;
+      gap: 4px 2px !important; /* 4px vertical gap (top-to-bottom), 2px horizontal gap */
 }
 
 #shop-product1 .pro {
     width:15%;
     min-width:200px;
     padding:10px 12px;
-    border:1px solid #cce7d0;
-    border-radius: 25px;
+    border:none;
+    border-radius: 3px; /* sharpness of the edges */
     cursor:pointer;
     box-shadow: 20px 20px 30px rgba(0, 0, 0, 0.02);
      margin-right: 10px;
     transition:0.2s ease;
     position:relative;
+    
 }
 
 #shop-product1 .pro:hover{
@@ -450,8 +672,9 @@ footer .copyright{
 }
 
 #shop-product1 .pro img{
-     width: 100%;
-     border-radius: 20px;
+     border-radius: 3px; /* sharpness of the edges */
+     width: 100% !important;
+     height: 250px !important; /* Standardize image height */
 }
 
 #shop-product1 .pro :hover img{
@@ -860,8 +1083,11 @@ padding: 40px 0 20px 0;
 .checkout-steps {
   display: flex;
   justify-content: space-between;
-  width: 40rem;
+  width: 100%;             /* 🌟 Makes it fluid on mobile */
+  max-width: 40rem;        /* Keeps it capped at 40rem on desktop */
   margin: 1rem auto;
+  padding: 0 1rem;         /* Adds safe margins so it doesn't touch screen edges */
+  box-sizing: border-box;
 }
 
 .checkout-steps > div {
@@ -869,6 +1095,7 @@ padding: 40px 0 20px 0;
   color: #c0c0c0;
   flex: 1 1;
   padding-left: 1rem;
+  font-size: 14px;         /* Prevents text from being too bulky on mobile */
 }
 
 .checkout-steps > div.active {
@@ -876,12 +1103,16 @@ padding: 40px 0 20px 0;
   border-top-color: #f01800;
 }
 
+
+
 /*placeorder*/
 .order {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   margin-top: 2rem;
+  padding: 0 1rem;        /* 🌟 Adds safe outer padding for mobile screens */
+  
 }
 .order h2{
      margin: 0;
@@ -903,11 +1134,11 @@ padding: 0;
      border-radius: 0.5rem;
      background-color: #fcfcfc;
      padding: 1rem;
-     margin: 1rem;
+     margin: 1rem 0;/* 🌟 Removed side margins so boxes don't overflow edges */
 }
 
 .order-info > div >div {
-   padding: 1rem;
+   padding: 0.5rem 0;      /* 🌟 Cleaner internal spacing */
 }
 .order-info .success{
      color: #0ee552;
@@ -938,12 +1169,18 @@ padding: 0;
      margin-bottom: 1rem;
 }
 .order-action .total{
-     font-size: 2rem;
+     font-size:  1.5rem;      /* 🌟 Adjusted down slightly to fit narrow mobile widths */
      font-weight: bold;
      color: #c04000;
 }
+.order-id-code {
+  display: inline-block;
+  max-width: 100%;
+  word-break: break-all;      /* Forces long database IDs to wrap onto multiple lines */
+  overflow-wrap: anywhere;
+}
 /* sidebar*/
-
+/*
 #sidebar {
   display: none;
   width: 200px;
@@ -1007,7 +1244,7 @@ padding: 0;
   border-left: 1px solid #ddd;
   transition: all 0.3s ease;
 }
-
+*/
 /* Product Slider Styles 
  .product-slider {
      padding: 40px 0;
@@ -1343,7 +1580,6 @@ padding-bottom: 90px;
 /* Reset and base styles */
 
 
-
 /* ===== Product Page Styles ===== */
 :root {
   --primary-color: #000;
@@ -1354,8 +1590,10 @@ padding-bottom: 90px;
   --text-dark: #444;
   --border-radius: 12px;
   --transition: all 0.3s ease;
+  
 }
-
+ /* The Problem
+Both .section-p1 and #prodetails are set to display: flex. When you put them on the exact same HTML element, .section-p1 has a justify-content: center property that overrides #prodetails, squeezing your left image column and right details column together into the center instead of pushing them to opposite sides. */
 /* === Base Section Styles === */
 .section-p1 {
   padding: 4rem 5%;
@@ -1365,6 +1603,23 @@ padding-bottom: 90px;
   justify-content: center;
   align-items: flex-start;
 }
+
+  /* The Clean Solution
+To fix this once and for all, separate these two layout responsibilities. Let .section-p1 act as an outer section wrapper that handles overall section page margins, and let #prodetails act as an internal grid wrapper holding your content blocks together. */
+#prodetails {
+  display: flex;
+  width: 100%;                  /* Forces the block to span full section width */
+  max-width: 1200px;            /* Keeps the presentation balanced on wide desktop monitors */
+  margin: 0 auto;  /* Safely aligns the component layout box to the center */
+  justify-content: space-between;
+  align-items: flex-start; 
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+
+
+
 
 /* === Product Image Section === */
 .single-pro-image {
@@ -1394,7 +1649,7 @@ padding-bottom: 90px;
   background-color: #fff;
 }
 
-/* Thumbnail Gallery */
+/* Thumbnail Gallery 
 .small-img-group {
   display: flex;
   gap: 0.75rem;
@@ -1402,6 +1657,21 @@ padding-bottom: 90px;
   justify-content: center;
   flex-wrap: wrap;
 }
+
+*/
+/* Update the Thumbnail Gallery */
+.small-img-group {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  justify-content: flex-start; /* Changed from center to prevent "floating" thumbnails */
+  flex-wrap: wrap;
+  /* Ensure it doesn't take space if empty */
+  min-height: 0; 
+}
+
+
+
 
 .small-img-col {
   flex: 0 0 4.5rem;
@@ -1428,13 +1698,25 @@ padding-bottom: 90px;
   border-radius: 0.4rem;
 }
 
-/* === Product Details Section === */
+/* === Product Details Section === 
 .single-pro-details {
   flex: 1 1 45%;
   min-width: 300px;
   max-width: 600px;
   position: sticky;
   top: 1rem;
+}
+  */
+
+  /* Safety for the details column */
+.single-pro-details {
+  flex: 1 1 45%;
+  min-width: 300px;
+  max-width: 600px;
+  /* Sticky only works if the parent container is tall enough */
+  position: sticky;
+  top: 2rem; 
+  align-self: flex-start;
 }
 
 .single-pro-details h6 {
@@ -1911,7 +2193,7 @@ padding-bottom: 90px;
   transform: translateY(-5px);
 }
 
-/* Products  firstscreen */
+/* Products  firstscreen 
 .pro-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1935,7 +2217,7 @@ padding-bottom: 90px;
   transform: translateY(-5px);
 }
 
-
+*/
 /*Dashboard
 .dashboard{
    display: flex;
@@ -2792,4 +3074,557 @@ padding-bottom: 90px;
 
 .google-divider::after {
   right: 0;
+}
+
+/* Header Category Dropdown */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropbtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  color: #222;
+  padding: 6px 10px;
+  transition: color 0.2s ease;
+}
+
+.dropbtn:hover {
+  color: #088178; /* accent color */
+}
+
+.dropdown-content {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  min-width: 200px;
+  padding: 6px 0;
+  list-style: none;
+  border-radius: 8px;
+
+  /* Transparent glass effect */
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+}
+
+.dropdown-content li a {
+  display: block;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #333;
+  font-size: 14px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-content li a:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #088178;
+}
+
+.hidden {
+  display: none;
+}
+
+#chat-container {
+  width: 100%;
+  max-width: 500px;
+  height: 500px;
+  margin: 40px auto;
+  border: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+}
+
+#chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.message {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-width: 75%;
+  word-wrap: break-word;
+  font-size: 14px;
+}
+
+/* User message */
+.message.user {
+  align-self: flex-end;
+  background: #007bff;
+  color: #fff;
+}
+
+/* Bot message */
+.message.bot {
+  align-self: flex-start;
+  background: #e0e0e0;
+  color: #000;
+}
+
+#chat-form {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+
+#chat-input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+#chat-form button {
+  padding: 10px 15px;
+  border: none;
+  background: #007bff;
+  color: white;
+  cursor: pointer;
+}
+
+#chat-form button:hover {
+  background: #0056b3;
+}
+
+
+
+/* Hide mobile toggle on desktop screens 
+.menu-toggle-item,
+#menu-toggle {
+  display: none !important; /* Forces it hidden on desktop screens
+}
+
+#menu-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+*/
+
+
+/* Responsive Design For The Site
+
+@media (max-width: 1024px) {
+#navbar{
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      
+     
+ }
+
+ */
+
+ /* ====================================================
+   Mobile & Tablet Responsive Header (max-width: 1024px)
+   ==================================================== 
+@media (max-width: 1024px) {
+  
+  #header {
+    padding: 12px 20px;
+    position: relative; 
+  }
+
+  
+  #navbar > li:not(.menu-toggle-item):not(.cart) {
+    display: none !important;
+  }
+
+  
+  .cart,
+  .menu-toggle-item,
+  #menu-toggle {
+    display: flex !important;
+  }
+
+  #menu-toggle {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  
+  #navbar.active {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    
+    
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    
+    background-color: #ffffff;
+    padding: 1.2rem 1.5rem;
+    gap: 1rem;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+  }
+
+ 
+  #navbar.active > li:not(.menu-toggle-item):not(.cart) {
+    display: flex !important;
+    width: 100%;
+    justify-content: flex-start;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  #navbar.active > li:last-child {
+    border-bottom: none;
+  }
+
+  #navbar.active > li a {
+    width: 100%;
+    font-size: 17px;
+  }
+
+  
+  #navbar.active li a.active::after,
+  #navbar.active li a:hover::after {
+    display: none;
+  }
+
+ 
+  #navbar.active #search-form {
+    width: 100%;
+  }
+
+  #navbar.active #search-item {
+    padding: 8px 12px;
+  }
+
+
+
+
+}
+  */ 
+
+
+
+  .mobile .cart{
+   background-color: #fff;
+   padding: 5px;
+   border-radius: 4px;
+   position: relative;
+   display: flex;             /* Keeps the cart icon vector centered inside its white box */
+    align-items: center;
+    justify-content: center;
+
+ }
+
+  .mobile .cart .cartAmount{
+    font-size: 16px;
+    background-color: red;
+    color: white;
+    position: absolute;
+    top: -15px;
+    right: -10px;
+    padding: 3px;
+    border-radius: 5px;
+  }
+
+ .mobile .cart  a{
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      transition:0.3s ease;
+      /* 2. PREVENT DUAL-LINE BREAKS */
+    white-space: nowrap;      /* Stops "Categories >" and "About us" from breaking onto two lines */
+    display: flex;
+    align-items: center;      /* Centers icon vectors or trailing text arrows */
+ }
+
+
+
+/* Style for the search toggle container and button */
+
+.mobile #search-toggle {
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  font-size: 1.4rem !important; /* size of the icon */
+  color: #0f0101 !important; /* Matches your header text theme */
+  padding: 0.5px !important;/* draws it closer to the next object */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: opacity 0.2s ease !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+ /* 1. Hide .mobile by default on desktop, but SHOW it on mobile/tablet screens */
+.mobile {
+  display: none;
+}
+
+
+
+
+@media (max-width: 1024px) {
+  .mobile {
+    display: flex !important;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+#menu-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: inherit;
+}
+ 
+
+/* removes this from the desktop screen*/
+#search-back {
+    display: none;
+}
+
+
+
+
+
+
+/* Mobile & Tablet Styles */
+@media (max-width: 1024px) {
+ 
+ #header {
+    padding: 12px 20px;
+    position: relative;
+    background-color: gray !important; /* Solid white on inner pages */
+    border-bottom: none !important;
+    z-index: 1000;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Only make header transparent if it's on the home page with a hero banner */
+  body:has(#hero) #header {
+    background-color: transparent !important;
+    border-bottom: none;
+  }
+
+  /* Automatically turn the header background gray when the menu is active */
+  #header:has(#navbar.active) {
+    background-color: gray !important;
+     
+  }
+
+   /* not really needed */
+  #navbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end; /* Align top bar items to the right */
+    gap: 1rem;
+    width: 100%;
+  }
+
+
+ 
+
+  #menu-toggle {
+    display: block !important;
+    background: transparent;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  /* 3. Hide all other nav items by default on mobile */
+  #navbar > li:not(.menu-toggle-item):not(.cart) {
+    display: none !important;
+    order: 3; /* Push link items below top icons */
+  }
+
+  /* 4. EXPANDED STATE (#navbar.active) */
+ #navbar.active {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    border-top: none !important; /* ✅ Ensures no border line sits at the top of the drawer */
+    background-color: gray !important;
+    padding: 1.2rem 1.5rem !important;
+    margin: 0 !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+    z-index: 9999 !important;
+    box-sizing: border-box !important;
+    
+  }
+  
+
+  /* Show all nav links when active, taking full row width */
+  #navbar.active > li:not(.menu-toggle-item):not(.cart){
+    display: flex !important;
+    width: 100%;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #eeeeee;
+    
+  }
+
+  #navbar.active > li:last-child {
+    border-bottom: none;
+  }
+
+  
+
+ 
+
+  #navbar .cart {
+    display: none !important;
+  }
+
+
+#navbar > li:has(#search-form) {
+    display: none !important;
+  }
+
+  /* When active, force its parent <li> and the form to display as a visible dropdown drawer */
+  #navbar > li:has(#search-form.active) {
+    display: flex !important;
+    width: 100% !important;
+    padding: 0.6rem 0 !important;
+  }
+
+/* this is the back buyyon for the searchbar */
+   #search-form.active #search-back {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 42px !important;
+    width: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 20px !important;
+    flex-shrink: 0 !important;
+}
+
+
+/*When you apply width: 100vw and height: 100vh combined with background-color: #ffffff !important and position: fixed !important, you are telling the browser to make that element fill 100% of the viewport's width and height with a solid white block.
+
+Coupled with align-items: flex-start, it behaves like a full-screen white canvas layer covering up all your underlying page content while the input sits at the very top.*/
+ #search-form.active {
+     display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: #ffffff !important;
+    padding: 12px 16px !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    z-index: 99999 !important;
+    
+    /* 🌟 Forces it to the top and overrides middle-alignment */
+    margin: 0 !important;
+    align-items: flex-start !important;
+    align-content: flex-start !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+
+/* Search input */
+#search-form.active input[type="text"] {
+    flex: 1 !important;
+    height: 42px !important;
+    padding: 0 45px 0 16px !important;
+    background-color: #f1f3f5 !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 50px !important;
+    font-size: 14px !important;
+    color: #333 !important;
+    box-shadow: none !important;
+}
+
+/* Submit button 
+position: absolute takes the button out of the normal flex layout.
+right: 24px places it inside the input's right edge.
+top: 33px aligns it vertically with the input.
+padding-right: 45px prevents the typed text from running underneath the button.
+
+*/
+#search-form.active button[type="submit"] {
+    position: absolute !important;
+    top: 33px !important;
+    right: 24px !important;
+    transform: translateY(-50%) !important;
+
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #333 !important;
+    font-size: 16px !important;
+    padding: 8px !important;
+    cursor: pointer !important;
+    z-index: 2 !important;
+}
+
+
+
+
+#shop-product1 .pro{
+    width: 47% !important;        /* Takes up roughly half the screen so 2 products fit per row */
+    min-width: unset !important;  /* Removes the rigid 200px restriction that breaks mobile view */
+    max-width: 47% !important;
+    padding: 8px 8px !important;  /* Smaller padding to save space */
+    border-radius: 3px !important; /* Slightly tighter rounded corners */
+    margin-right: 0 !important;
+    margin-bottom: 15px !important;
+    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.03) !important;
+    box-sizing: border-box !important;
+  }
+
+
+
+  
+
+
 }

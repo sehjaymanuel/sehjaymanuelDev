@@ -1,16 +1,28 @@
 import express from 'express';
-
 import expressAsyncHandler from 'express-async-handler';
-
-import User from '../models/userModel.js';
-import Product from '../models/ProductModel.js';
 import { isAdmin, isAuth } from '../utils.js';
+import Product from '../models/ProductModel.js';
 import Category from '../models/categoriesModel.js';
 import StockHistory from '../models/StockHistoryModel.js';
 
 
-
 const productRouter = express.Router();
+
+productRouter.get('/newstocks', async (req, res) => {
+  try {
+    const newProducts = await Product.find({})
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .lean(); // faster — returns plain JS objects, not full Mongoose documents
+
+    res.json(newProducts);
+  } catch (error) {
+    console.error(error); // log server-side for debugging
+    res.status(500).json({ message: 'Error fetching new stocks' }); // don't leak raw error object to client
+  }
+});
+
+
 
 productRouter.get(
   "/all",
@@ -163,7 +175,7 @@ productRouter.get('/:_id', async (req, res) => {
 });
 
 
-
+/*
 productRouter.get("/new-arrivals", async (req, res) => {
   try {
     const days = 30; // you can make this configurable
@@ -179,7 +191,7 @@ productRouter.get("/new-arrivals", async (req, res) => {
     res.status(500).json({ message: "Failed to fetch new arrivals" });
   }
 });
-
+*/
 
 
 export default productRouter;

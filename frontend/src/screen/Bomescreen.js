@@ -1,9 +1,12 @@
 import { getProduct } from "../api.js";
 import { Rating } from "../components/Rating.js";
+import { apiUrl } from "../config.js";
 import { hideloading, showloading } from "../util.js";
 
 export const Homescreen = {
   after_render: () => {
+    
+
     // Sorting
     const sortSelect = document.getElementById("price-sort");
     if (sortSelect) {
@@ -87,9 +90,18 @@ export const Homescreen = {
             ${paginatedProducts
               .map((x) => {
                 const { _id, name, price, img, rating, numReviews } = x;
+                // 1. Determine the raw path
+    const rawImg = Array.isArray(img) ? img[0] : img;
+    
+   // 2. Build the full path safely with fallback defaults
+    let fullImgPath = 'https://via.placeholder.com/300'; // Default placeholder if missing
+    
+    if (rawImg && typeof rawImg === 'string') {
+      fullImgPath = rawImg.startsWith('http://') ? rawImg : `${apiUrl}${rawImg}`;
+    }
                 return `
                   <div class="pro">
-                    <img src="${Array.isArray(img) ? img[0] : img}"  alt="${name}" onclick="location.hash='/sproduct/${_id}'">
+                   <img src="${fullImgPath}" alt="${name}" onclick="location.hash='/sproduct/${_id}'">
                     <div class="des">
                       <span>palum</span>
                       <h5>${name}</h5>
@@ -98,7 +110,7 @@ export const Homescreen = {
                       </div>
                       <h4>$${price}</h4>
                     </div>
-                    <a href="#/cart/${_id}">
+                    <a href="#/sproduct/${_id}">
                       <i class="fa-solid fa-shopping-cart cart"></i>
                     </a>
                   </div>

@@ -8,19 +8,19 @@ dotenv.config();
 
 const categories = [
   {
-    name: 'Clothing',
-    description: 'Casual and stylish wear',
-    image: '/images/categories/clothing.jpg'
+    name: 'Shirts',
+    description: 'Casual and stylish Shits',
+    image: '/banners/catshirt.jpg'
   },
   {
-    name: 'Fabrics',
-    description: 'High quality fabrics for all seasons',
-    image: '/images/categories/fabrics.jpg'
+    name: 'Trousers',
+    description: 'High quality Trousers for all seasons',
+    image: '/banners/cattrouser.jpg'
   },
   {
-    name: 'Pants',
-    description: 'Comfortable pants and trousers',
-    image: '/images/categories/pants.jpg'
+    name: 'Shoes',
+    description: 'Comfortable foot wears',
+    image: '/banners/catshoe.jpg'
   }
 ];
 

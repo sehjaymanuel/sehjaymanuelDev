@@ -10,7 +10,7 @@ export const getProduct = async (options = {}) => {
       _id = '',         // For single product fetch
       limit = null,     // For slicing results
       filter = null,    // For filtering results
-      sort = null,// For sorting results
+      sort = null, // For sorting results
       start = null,
       end = null     
     } = options;
@@ -308,7 +308,7 @@ export const getAllOrders = async () => {
   }
 };*/
 
-
+/*
 export const getNewArrivals = async () => {
   try {
     const { data } = await axios.get("/api/products/new-arrivals");
@@ -318,7 +318,7 @@ export const getNewArrivals = async () => {
     return [];
   }
 };
-
+*/
 
 export const trackVisitor = async () => {
   try {
@@ -516,3 +516,14 @@ export const resetPassword = async (token, passwordData) => {
 };
 
 
+
+export const getNewInProducts = async () => {
+  try {
+    const response = await axios.get(`${apiUrl}/api/products/newstocks`);
+    return response.data;
+  } catch (err) {
+    console.error('Error fetching new stocks:', err.message);
+    // Return an empty array on network failure so Promise.all still resolves
+    return []; 
+  }
+};

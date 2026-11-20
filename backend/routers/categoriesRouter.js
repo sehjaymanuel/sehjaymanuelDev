@@ -6,7 +6,8 @@ import Category from '../models/categoriesModel.js';
 const categoryRouter = express.Router();
 
 
-
+//The code you posted (categoryRouter.get('/')) prepares the data. It goes to MongoDB, grabs all the categories, and sends them out as a list.
+//Your Header.render uses Axios to go to the kitchen window (http://localhost:3000/api/categories), pick up that list, and show it to the customer on the menu.
 // GET all categories
 categoryRouter.get('/', async (req, res) => {
   try {
@@ -33,6 +34,8 @@ categoryRouter.get('/:_id', async (req, res) => {
 
 
 // ✅ Create a new category
+//This code sits in the Backend, but it serves the Frontend Admin Dashboard.
+//The Admin fills out a form on your website: Name: "Hats", Image: "hat.jpg".
 categoryRouter.post(
   "/add",
   expressAsyncHandler(async (req, res) => {

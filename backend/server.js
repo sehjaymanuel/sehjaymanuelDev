@@ -18,6 +18,16 @@ import productRouter from "./routers/ProductRouter.js";
 import userRouter from "./routers/userRouter.js";
 import visitorRouter from "./routers/visitorRouter.js";
 import { blogItemsData } from './blogdata.js';
+import chatRouter from './routers/n8nRouter.js';
+//for my  "/img", look in the "public/img" folder
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+
+// These two lines recreate __dirname for ES Modules(img folder)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 
 
 
@@ -28,7 +38,10 @@ import { blogItemsData } from './blogdata.js';
 const connectDB = async () => {
     try {
         await mongoose.connect(config.MONGODB_URL, {
-            serverSelectionTimeoutMS: 5000
+            serverSelectionTimeoutMS: 5000,  // Give up trying to find the server after 5 seconds
+             /*maxPoolSize: 10,                 // Limits pool to 10 concurrent lines per PM2 cluster
+             minPoolSize: 2                   // Optional: Keeps 2 lines "warmed up" 24/7
+             */
         });
         console.log('Connected to MongoDB successfully');
     } catch (error) {
@@ -46,7 +59,8 @@ const PORT = 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());  // <-- Good practice to handle JSON bodies
+// express.json() is basically body-parser in disguise. Historically, Express didn't have a built-in way to handle JSON. You had to install body-parser.
+app.use(express.json());  // <-- Good practice to handle JSON bodies  
 app.use(bodyParser.json());
 console.log('Starting server script...');
 
@@ -69,6 +83,8 @@ app.use(passport.session());
 
 
 
+// This tells Express: look for public for img arrangment
+app.use('/public', express.static(path.join(__dirname, 'public')));
 
 
 
@@ -84,6 +100,10 @@ app.use("/api/visitors", visitorRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/newsletter", newsletterRouter);
 app.use("/auth", Googlerouter);
+app.use("/api/chat", chatRouter);
+
+
+
 
 
 
@@ -101,7 +121,7 @@ app.get('/api/blogItemsData', (req, res) => {
 
 
 
-
+//this may not be needed for the paystack popup method i am using
 app.post('/checkout', async (req, res) => {
     const { email, amount } = req.body;
     const url = 'https://api.paystack.co/transaction/initialize';
@@ -128,7 +148,37 @@ app.post('/checkout', async (req, res) => {
     }
 });
 
-// Webhook (Paystack calls this after transaction)
+
+/*
+. Is the /webhook route necessary?
+YES (Strongly Recommended). This is the most important part of a professional payment system.
+
+Right now, your frontend handles the "Success" logic. But what happens if:
+
+The user's internet cuts out right after the payment is successful?
+
+The user closes the browser tab before your onPaymentSuccess function finishes?
+
+A tech-savvy user tries to "fake" a success response to your frontend?
+
+The Webhook is your safety net. Paystack's servers will talk directly to your server's /webhook route. Even if the user's phone dies, Paystack will keep trying to tell your server, "Hey, Order #123 was paid!" until your server says, "Got it!"
+
+3. Is the Verification inside the Webhook necessary?
+Absolutely. You should never trust the data sent to a webhook blindly.
+Anyone who knows your URL could send a fake "success" message to your server. By calling https://api.paystack.co/transaction/verify/${reference}, your server confirms directly with Paystack that the money is actually in your account.
+
+How to integrate this with your current setup
+Since you are already using the frontend popup, you should keep using it but add a Simplified Webhook to your backend to update your database.
+
+The "Pro" Workflow:
+Frontend: User pays via the popup.
+
+Frontend (onSuccess): You call your internal API to update the UI and show the "Thank You" page.
+
+Backend (Webhook): Paystack sends a background message to your server. Your server verifies the payment and marks the order as isPaid: true in MongoDB.
+*/
+// Webhook (Paystack calls this after transaction) 
+// this function was not used in my codebase
 app.post('/webhook', express.json(), async (req, res) => {
     const event = req.body;
 

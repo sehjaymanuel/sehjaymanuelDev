@@ -11,7 +11,7 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         index: true,
-        unique: true,
+        unique: true,// ⚡ Keep this. It handles indexing and uniqueness all in one!
     },
    /* password: { 
         type: String, 
@@ -26,7 +26,9 @@ const userSchema = new mongoose.Schema({
       },
     },
     googleId: { 
-        type: String 
+        type: String,
+        index: true, // ⚡ ADD THIS! Speeds up Google OAuth sign-ins instantly
+        sparse: true // ⚡ ADD THIS! Ensures users without a Google ID (normal email signups) don't clash
     }, // 👈 Add this field
     isGoogleUser: { 
         type: Boolean, 
@@ -37,6 +39,11 @@ const userSchema = new mongoose.Schema({
         required: true, 
         default: false 
     },
+
+    // --- TRACKING FIELDS ---
+    lastActive: { type: Date, default: Date.now }, // 👈 Add this line
+
+    
     // Add reset password fields
     resetPasswordToken: String,
     resetPasswordExpires: Date,

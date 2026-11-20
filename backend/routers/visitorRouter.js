@@ -38,3 +38,4 @@ visitorRouter.get(
 );
 
 export default visitorRouter;
+// this router api at frontend should be called at index.js

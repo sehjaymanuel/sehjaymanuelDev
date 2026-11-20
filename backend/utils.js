@@ -1,8 +1,9 @@
-import PDFDocument from "pdfkit";
-
+import config from "./config.js";
+import User from "./models/userModel.js";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import config from "./config.js";
+import PDFDocument from "pdfkit";
+
 
  export const generateToken =(user) =>{
     return jwt.sign({
@@ -18,7 +19,7 @@ import config from "./config.js";
   );
 };
 
-export const isAuth = (req, res, next) =>{
+/*export const isAuth = (req, res, next) =>{
   const bearerTokens = req.headers.authorization;
   if(!bearerTokens){
    return  res.status(401).send({message: 'Token is not supplied'});
@@ -35,8 +36,92 @@ export const isAuth = (req, res, next) =>{
     })
   }
 }
+*/
 
 
+export const isAuth = (req, res, next) => {
+  const bearerTokens = req.headers.authorization;
+  if (!bearerTokens) {
+    return res.status(401).send({ message: 'Token is not supplied' });
+  } else {
+    const token = bearerTokens.slice(7, bearerTokens.length);
+    
+    // Make this callback async to allow await inside
+    jwt.verify(token, config.JWT_SECRET, async (err, data) => {
+      if (err) {
+        return res.status(401).send({ message: 'invalid Token' });
+      } else {
+        req.user = data;
+
+        // --- UPDATE LAST ACTIVE HERE ---
+        try {
+          // Use findByIdAndUpdate to bypass pre-save hooks (like password hashing)
+          await User.findByIdAndUpdate(req.user._id, { 
+            lastActive: Date.now() 
+          });
+        } catch (error) {
+          console.error("Error updating lastActive:", error);
+          // We don't return res.status(500) here because we still want 
+          // the user to access the site even if the timestamp update fails.
+        }
+
+        next();
+      }
+    });
+  }
+};
+
+
+
+/*Is redis necessary in isAuth? Yes, highly recommended. If you leave it writing directly to MongoDB on
+ every request, your database performance will drop under real-world usage. 
+ Moving the throttling layer to Redis reduces your database write
+  operations on active users by up to 95%, keeping your MongoDB tier completely 
+free to handle actual orders and inventory changes!
+*/
+
+/*
+export const isAuth = (req, res, next) => {
+  const bearerTokens = req.headers.authorization;
+  if (!bearerTokens) {
+    return res.status(401).send({ message: 'Token is not supplied' });
+  } else {
+    const token = bearerTokens.slice(7, bearerTokens.length);
+    
+    jwt.verify(token, config.JWT_SECRET, async (err, data) => {
+      if (err) {
+        return res.status(401).send({ message: 'invalid Token' });
+      } else {
+        req.user = data;
+
+        // --- ⚡ OPTIMIZED WITH REDIS DEBOUNCING ---
+        try {
+          const activeKey = `user:active:${req.user._id}`;
+          
+          // Check if we already logged them active recently
+          const skippedRecently = await redis.get(activeKey);
+
+          if (!skippedRecently) {
+            // 1. It's been more than 5 minutes, update MongoDB
+            await User.findByIdAndUpdate(req.user._id, { 
+              lastActive: Date.now() 
+            });
+
+            // 2. Set a flag in Redis that expires in 5 minutes (300 seconds)
+            await redis.set(activeKey, "active", { ex: 300 });
+          }
+        } catch (error) {
+          // If Redis or Mongo fails, let the user pass anyway
+          console.error("Error managing activity tracking:", error);
+        }
+
+        next();
+      }
+    });
+  }
+};
+*/
+//wasnt really used in my code
   export const protect = async (req, res, next) => {
   let token;
   if (

@@ -6,6 +6,7 @@ import { saveViewedProduct } from "../localStorage.js";
 
 import { getProduct } from "../api";
 import { Rating } from "../components/Rating";
+import { apiUrl } from "../config";
 import { saveViewedProduct } from "../localStorage";
 import { hideloading, parseRequestUrl, showloading } from "../util";
 
@@ -75,8 +76,15 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
 
 
 
-  let selectedColor = null;
-  let selectedImage = null; // NEW: track image
+
+//With the default value, the rest of your "Add to Cart" function can still run smoothly because the variable is already filled with a safe value.
+  let selectedColor = "Default"; 
+
+// Grab the first image from the Swiper as the default starting image
+const firstSwiperImg = document.querySelector('.mySwiper img');
+let selectedImage = firstSwiperImg ? firstSwiperImg.src : "";
+
+
 
   // Initialize Swiper
   const swiper = new Swiper('.mySwiper', {
@@ -144,9 +152,10 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
   });
 
   // Default selection
-  if (colorOptions.length > 0) {
+    if (colorOptions.length > 0) {
     colorOptions[0].classList.add('active');
     selectedColor = colorOptions[0].dataset.color;
+    
 
     // Match first thumbnail for default
     const defaultThumb = Array.from(smallImages).find(img =>
@@ -157,7 +166,25 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
     }
   }
 
-  // Add to Cart
+  // 1. Only try to select a default color if they exist
+/*if (colorOptions.length > 0) {
+    colorOptions[0].classList.add('active');
+    selectedColor = colorOptions[0].dataset.color;
+} else {
+    selectedColor = "Default"; // Fallback for products without colors
+}
+
+// 2. Only try to set a default image if small images exist
+if (smallImages.length > 0) {
+    const defaultThumb = Array.from(smallImages).find(img =>
+      img.parentElement.dataset.color === selectedColor
+    );
+    selectedImage = defaultThumb ? defaultThumb.src : product.img[0];
+} else {
+    selectedImage = product.img[0]; // Just use the main image if no thumbnails
+} */
+
+  // Add to Cart..... const qty = parseInt(qtyInput.value);
   addButton.addEventListener('click', () => {
     const size = sizeSelect.value;
     const qty = qtyInput.value;
@@ -212,18 +239,23 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
 
     const { _id, name, price, rating, numReviews, desc, countInStock, img, images = [], sizes = [], colors = [] } = product;
 
+    // ✅ FORCE SAFE IMAGE ARRAYS (Prevents spread operator & map loop collapse crashes)
+    const safeImgArray = Array.isArray(img) ? img : (img ? [img] : []);
+
     return `
-   <div id="lightbox" class="lightbox">
+<div id="lightbox" class="lightbox">
   <span class="close">&times;</span>
   <div class="swiper lightbox-swiper">
     <div class="swiper-wrapper">
-      ${[img, ...images].map(
-        (imgSrc, index) => `
-        <div class="swiper-slide">
-          <img src="${imgSrc}" alt="Full Image ${index + 1}">
-        </div>
-      `
-      ).join("")}
+     ${[...safeImgArray, ...images].map((imgSrc, index) => {
+      if (!imgSrc || typeof imgSrc !== 'string') return '';
+    const fullPath = imgSrc.startsWith('http') ? imgSrc : `${apiUrl}${imgSrc}`;
+    return `
+      <div class="swiper-slide">
+        <img src="${fullPath}" alt="Full Image ${index + 1}">
+      </div>
+    `;
+     }).join("")}
     </div>
 
     <!-- Navigation -->
@@ -234,29 +266,50 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
   </div>
 
 
-     <section id="prodetails" class="section-p1">
-        <div class="single-pro-image">
+   <section class="section-p1">
+    
+    <div id="prodetails">
+    <div class="single-pro-image">
           <div class="swiper mySwiper">
             <div class="swiper-wrapper">
-              ${[img, ...images].map((imgSrc, index) => `
-                <div class="swiper-slide">
-                  <img src="${imgSrc}" alt="${name} - ${colors[index] || 'Default'}" loading="lazy">
-                </div>
-              `).join("")}
+        ${[...safeImgArray, ...images].map((imgSrc, index) => {
+          if (!imgSrc || typeof imgSrc !== 'string') return '';
+          // 1. Create the full path right here
+          const fullPath = imgSrc.startsWith('http') ? imgSrc : `${apiUrl}${imgSrc}`;
+          
+          // 2. Use fullPath in the <img> tag
+          return `
+            <div class="swiper-slide">
+              <img src="${fullPath}" alt="${name} - ${colors[index] || 'Default'}" loading="lazy">
             </div>
+          `;
+        }).join("")}
+      </div>
             <div class="swiper-button-next"></div>
             <div class="swiper-button-prev"></div>
             <div class="swiper-pagination"></div>
           </div>
 
-           <div class="small-img-group">
-            ${images.map((imgSrc, index) => `
-              <div class="small-img-col" data-color="${colors[index] || ''}">
-                <img src="${imgSrc}" class="small-img" alt="Thumbnail ${index + 1}">
-              </div>
-            `).join("")}
-          </div>
-        </div>
+
+
+    
+
+         
+
+          <div class="small-img-group">
+  ${images.map((imgSrc, index) => {
+    if (!imgSrc || typeof imgSrc !== 'string') return '';
+    // Combine the Backend URL with the image path from your database
+    const fullPath = imgSrc.startsWith('http') ? imgSrc : `${apiUrl}${imgSrc}`;
+    
+    return `
+      <div class="small-img-col" data-color="${colors[index] || ''}">
+        <img src="${fullPath}" class="small-img" alt="Thumbnail ${index + 1}">
+      </div>
+    `;
+  }).join("")}
+</div>
+</div>
 
         <div class="single-pro-details"> 
           <h6>Home / Clothes</h6>
@@ -283,6 +336,8 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
               </div>
             </div>
           ` : ''}
+
+          
           
           <select required>
             <option>Select Size</option>
@@ -306,16 +361,26 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
           <h4 class="product-description-title">Product Details</h4>
           <span class="product-description">${desc}</span>
         </div>
+         </div>
       </section>
 
-      ${featuredProducts.length > 0 ? `
+   ${featuredProducts.length > 0 ? `
         <section id="shop-product1" class="section p1">
           <h2>Featured Products</h2>
           <p>You might also like these items</p>
           <div class="pro-container">
-            ${featuredProducts.map(item => `
+            ${featuredProducts.map(item => {
+              // 1. Extract the clean image path string safely if it's an array
+              const cleanFeaturedImg = Array.isArray(item.img) ? item.img[0] : item.img;
+              let featuredSrc = 'https://via.placeholder.com/300';
+              
+              if (cleanFeaturedImg && typeof cleanFeaturedImg === 'string') {
+                featuredSrc = cleanFeaturedImg.startsWith('http') ? cleanFeaturedImg : `${apiUrl}${cleanFeaturedImg}`;
+              }
+              return `
               <div class="pro">
-                <img src="${item.img}" alt="${item.name}" 
+                <img src="${featuredSrc}" 
+                       alt="${item.name}"
                   onclick="location.hash='/sproduct/${item._id}'">
                 <div class="des">
                   <span>${item.brand || 'Palum'}</span>
@@ -332,10 +397,10 @@ document.querySelector(".lightbox .close").addEventListener("click", () => {
                   <i class="fa-solid fa-shopping-cart cart"></i>
                 </a>
               </div>
-            `).join("")}
+            `}).join("")}
           </div>
         </section>
-      ` : ''}
+      ` : ''} 
     `;
   }
 };
@@ -364,3 +429,4 @@ function getColorHex(colorName) {
 }
 
 export default productscreen;
+//Spread Operator (...). It doesn't care if the array has 1 item or 100 items; it treats them exactly the same.

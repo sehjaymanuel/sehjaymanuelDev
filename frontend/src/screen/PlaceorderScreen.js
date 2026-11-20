@@ -1,9 +1,10 @@
 
 
-import { createOrder } from "../api";
+import { createOrder, getOrder } from "../api";
 import CheckoutSteps from "../components/checkoutsteps";
 import { cleanCart, getCartItems, getPayment, getShipping, getUserInfo } from "../localStorage";
 import { hideloading, showloading, showMessage, } from "../util";
+import OrderScreen from "./OrderScreen";
 
 const convertCartToOrder = () => {
   const orderItems = getCartItems();
@@ -53,7 +54,7 @@ const PlaceOrderScreen = {
       return;
     }
     showloading();
-    const data = await createOrder(order);
+    /*const data = await createOrder(order);
     hideloading();
     if(data.error){
       showMessage(data.error);
@@ -62,6 +63,29 @@ const PlaceOrderScreen = {
       document.location.hash = `/order/${data.order._id}`;
 
     }
+    */
+   const data = await createOrder(order);
+
+if (data.error) {
+  showMessage(data.error);
+} else {
+  cleanCart();
+
+  const orderId = data.order._id;
+
+  showloading();
+
+  // hidden backend fetch
+  const orderData = await getOrder(orderId);
+
+  hideloading();
+
+  document.getElementById("main-container").innerHTML =
+    await OrderScreen.render(orderData);
+
+  await OrderScreen.after_render(orderData);
+}
+
     });
   
 

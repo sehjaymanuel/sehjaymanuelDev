@@ -9,7 +9,7 @@ dotenv.config();
 const importData = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URL);
-    await Product.deleteMany();
+    await Product.deleteMany();//fresh restart anytime i seed inorder to avoid duplicates
     await Product.insertMany(shopItemsData);
     console.log('Data imported successfully!');
     process.exit();
