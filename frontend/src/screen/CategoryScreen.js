@@ -9,7 +9,7 @@ const CategoryScreen = {
     try {
       const { _id: categoryId } = parseRequestUrl(); 
 
-      const response = await axios.get(`http://localhost:3000/api/products?category=${categoryId}`, {
+      const response = await axios.get(`${apiUrl}/api/products?category=${categoryId}`, {
         headers: { 'Content-Type': 'application/json' },
       });
 
@@ -21,7 +21,7 @@ const CategoryScreen = {
      
       let categoryName = categoryId;
       try {
-        const categoryRes = await axios.get(`http://localhost:3000/api/categories/${categoryId}`);
+        const categoryRes = await axios.get(`${apiUrl}/api/categories/${categoryId}`);
         categoryName = categoryRes.data?.name || categoryId;
       } catch (err) {
         // fallback: use categoryId if fetch fails
