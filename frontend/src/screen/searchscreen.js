@@ -12,7 +12,7 @@ const SearchScreen = {
     keyword = keyword.toLowerCase();
 
     try {
-      const response = await axios.get("${apiUrl}/api/products", {
+      const response = await axios.get(`${apiUrl}/api/products`, {
         headers: { 'Content-Type': 'application/json' },
       });
 
