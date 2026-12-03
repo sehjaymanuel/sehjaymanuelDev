@@ -1,6 +1,7 @@
 import axios from "axios";
 import { getCartItems, getUserInfo } from "../localStorage";
 import { updateCartCount } from "../util";
+import { apiUrl } from "../config";
 
 
 
@@ -14,7 +15,7 @@ import { updateCartCount } from "../util";
 
     let categories = [];
     try {
-      const response = await axios.get("http://localhost:3000/api/categories");
+      const response = await axios.get(`${apiUrl}/api/categories`);
       categories = response.data;
     } catch (error) {
       console.error("Category fetch error:", error);
