@@ -3607,22 +3607,32 @@ padding-right: 45px prevents the typed text from running underneath the button.
     z-index: 2 !important;
 }
 
-
-
-
-#shop-product1 .pro{
-    width: 47% !important;        /* Takes up roughly half the screen so 2 products fit per row */
-    min-width: unset !important;  /* Removes the rigid 200px restriction that breaks mobile view */
-    max-width: 47% !important;
-    padding: 8px 8px !important;  /* Smaller padding to save space */
-    border-radius: 3px !important; /* Slightly tighter rounded corners */
+/*product mobile container*/
+#shop-product1.section-p1,
+  #shop-product1,
+  #shop-product1 .pro-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
     margin-right: 0 !important;
-    margin-bottom: 15px !important;
-    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.03) !important;
-    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
+  #shop-product1 .pro-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 !important;
+  }
 
+  #shop-product1 .pro {
+    width: 50% !important;
+    min-width: 0 !important;
+    max-width: 50% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
 
   
 
