@@ -142,7 +142,7 @@ export const Firstscreen = {
 
         <!-- Categories Grid -->
         <section id="categories" class="section p1">
-          <h2>Shop by Categories</h2>
+          <h2>Categories</h2>
           <div class="category-grid">
            ${categories
               .map((cat) => {
@@ -187,7 +187,6 @@ if (rawCatImg && typeof rawCatImg === 'string') {
         <!-- Products Grid -->
         <section id="shop-product1" class="section p1">
           <h2>Featured Products</h2>
-          <p>Top Collection New Modern Design</p>
           <div class="pro-container">
            ${products
               .map((product) => {
@@ -229,8 +228,7 @@ if (rawCatImg && typeof rawCatImg === 'string') {
 
         <!-- New Arrivals Grid -->
 <section id="shop-product1" >
-  <h2>New Arrivals</h2>
-  <p>Check out our latest arrivals sorted by release time</p>
+  <h2>New in</h2>
   <div class="pro-container">
     ${
       safeNewInProducts.length > 0

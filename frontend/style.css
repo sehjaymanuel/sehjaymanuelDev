@@ -13,7 +13,7 @@ h2 {
      padding: 0;
      line-height: 1;
      letter-spacing: normal; 
-     font-size: 2em;
+     font-size: 1em;
 }
 h3 {
      margin: 0;
@@ -290,6 +290,7 @@ body:has(#hero) #header {
     height: 150vh; /* Premium full-viewport landscape height */
     position: relative;
     overflow: hidden;
+    margin-bottom: 1rem;/* used to give below the header hero section*/
 }
 
 #heroSwiper {
@@ -587,14 +588,21 @@ footer{
     
      
 }
+ 
 
-footer .col{
-     display:flex;
-     flex-direction: column;
-     align-items: flex-start;
-     margin-bottom:20px;
-
+footer .col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 1 180px;/*First 1	flex-grow: allows the column to expand and share available space.
+Second 1	flex-shrink: allows the column to shrink when space is limited.
+180px	flex-basis: sets the column's initial width to 180px.*/
+    min-width: 0;
+    margin-bottom: 0;
+    gap: 10px;
 }
+
+
 footer .logo{
      margin-bottom: 30px;
 }
@@ -657,7 +665,7 @@ footer .copyright{
     width:15%;
     min-width:200px;
     padding:10px 12px;
-    border:none;
+    border:none;/* border lining */
     border-radius: 3px; /* sharpness of the edges */
     cursor:pointer;
     box-shadow: 20px 20px 30px rgba(0, 0, 0, 0.02);
@@ -2173,7 +2181,7 @@ To fix this once and for all, separate these two layout responsibilities. Let .s
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1.5rem;
-  margin-top: 1rem;
+  margin-top: 0.4rem;
 }
 .category-card {
   text-align: center;
@@ -3633,8 +3641,6 @@ padding-right: 45px prevents the typed text from running underneath the button.
     border-radius: 0 !important;
     box-sizing: border-box !important;
   }
-
-  
 
 
 }
